@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Track supplements alongside Fitbit health trends."
+    />
+    <title>PulsePair | Supplement + Fitbit insights</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>PulsePair</span>
+        </a>
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="today">
+            <span class="nav-icon">⌂</span> Today
+          </button>
+          <button class="nav-item" data-view="analysis">
+            <span class="nav-icon">⌁</span> Insights
+          </button>
+          <button class="nav-item" data-view="journal">
+            <span class="nav-icon">☷</span> Journal
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sync-card">
+            <span class="status-dot"></span>
+            <div>
+              <strong>Fitbit demo data</strong>
+              <small>Ready for API connection</small>
+            </div>
+          </div>
+          <button class="text-button" id="reset-demo">Reset demo data</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="day-label">Monday, June 1</p>
+            <h1 id="page-title">Good morning, Nicholas</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="date-picker">
+              <span>Date</span>
+              <input type="date" id="active-date" />
+            </label>
+            <button class="primary-button" id="open-log-modal">+ Log supplement</button>
+          </div>
+        </header>
+
+        <section class="view active" id="today-view">
+          <div class="hero-grid">
+            <article class="hero-card">
+              <div>
+                <p class="eyebrow">Daily readiness</p>
+                <h2>Strong recovery.<br />Keep your rhythm.</h2>
+                <p class="hero-copy">
+                  Your sleep and resting heart rate are trending in the right
+                  direction. Add what you took today to keep your picture complete.
+                </p>
+              </div>
+              <div class="readiness-ring" aria-label="Readiness score 82">
+                <div>
+                  <strong id="readiness-score">82</strong>
+                  <span>readiness</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="supplement-summary">
+              <div class="card-header">
+                <div>
+                  <p class="eyebrow">Today's stack</p>
+                  <h3 id="stack-title">3 supplements</h3>
+                </div>
+                <button class="icon-button" id="quick-add" aria-label="Log supplement">+</button>
+              </div>
+              <div id="today-stack" class="today-stack"></div>
+            </article>
+          </div>
+
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Fitbit snapshot</p>
+                <h2>Your daily signals</h2>
+              </div>
+              <span class="source-pill">Demo Fitbit sync</span>
+            </div>
+            <div class="metrics-grid" id="metrics-grid"></div>
+          </section>
+
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Seven-day view</p>
+                <h2>Recovery trends</h2>
+              </div>
+              <div class="legend">
+                <span><i class="legend-dot sleep"></i> Sleep</span>
+                <span><i class="legend-dot heart"></i> Resting HR</span>
+              </div>
+            </div>
+            <article class="chart-card">
+              <div class="chart-summary">
+                <div><strong id="weekly-sleep">7h 34m</strong><span>avg. sleep</span></div>
+                <div><strong id="weekly-rhr">61 bpm</strong><span>avg. resting HR</span></div>
+              </div>
+              <div class="chart" id="trend-chart" aria-label="Seven-day health trends"></div>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="analysis-view">
+          <div class="section-heading page-heading">
+            <div>
+              <p class="eyebrow">Pattern finder</p>
+              <h2>What changes when you take it?</h2>
+              <p class="section-copy">
+                These are observational comparisons, not medical conclusions.
+                Longer streaks make the patterns more useful.
+              </p>
+            </div>
+          </div>
+          <div class="insight-grid" id="insight-grid"></div>
+        </section>
+
+        <section class="view" id="journal-view">
+          <div class="section-heading page-heading">
+            <div>
+              <p class="eyebrow">Supplement history</p>
+              <h2>Your journal</h2>
+              <p class="section-copy">Everything you've logged, grouped by day.</p>
+            </div>
+          </div>
+          <div id="journal-list" class="journal-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="supplement-modal">
+      <form method="dialog" id="supplement-form">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Daily journal</p>
+            <h2>Log a supplement</h2>
+          </div>
+          <button class="close-button" value="cancel" aria-label="Close">×</button>
+        </div>
+        <label>
+          Supplement name
+          <input name="name" required placeholder="e.g. Magnesium glycinate" autocomplete="off" />
+        </label>
+        <div class="form-row">
+          <label>
+            Amount
+            <input name="amount" required placeholder="200" inputmode="decimal" />
+          </label>
+          <label>
+            Unit
+            <select name="unit">
+              <option>mg</option>
+              <option>mcg</option>
+              <option>g</option>
+              <option>IU</option>
+              <option>capsule</option>
+              <option>serving</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Time taken
+            <input type="time" name="time" required value="08:00" />
+          </label>
+          <label>
+            Date
+            <input type="date" name="date" required />
+          </label>
+        </div>
+        <label>
+          Note <span class="optional">(optional)</span>
+          <input name="note" placeholder="With breakfast, before bed..." />
+        </label>
+        <button class="primary-button full-width" value="default" type="submit">
+          Add to journal
+        </button>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
