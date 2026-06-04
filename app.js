@@ -1,5 +1,7 @@
 const STORAGE_KEY = "pulsepair-v1";
-const today = "2026-06-01";
+const today = "2026-06-02";
+const ABSORPTION_MINUTES = 30;
+const CAFFEINE_HALF_LIFE_HOURS = 6;
 
 const demoState = {
   supplements: [
@@ -15,6 +17,11 @@ const demoState = {
     { id: 10, date: "2026-05-27", name: "Vitamin D3", amount: "2000", unit: "IU", time: "08:00", note: "" },
     { id: 11, date: "2026-05-26", name: "Creatine", amount: "5", unit: "g", time: "09:05", note: "" },
   ],
+  caffeine: [
+    { id: 101, date: "2026-06-02", product: "Cold brew", mg: "180", unit: "mg", time: "08:20" },
+    { id: 102, date: "2026-06-02", product: "Green tea", mg: "45", unit: "mg", time: "13:10" },
+    { id: 103, date: "2026-06-01", product: "Espresso", mg: "75", unit: "mg", time: "16:30" },
+  ],
   stats: [
     { date: "2026-05-26", sleep: 7.1, rhr: 64, steps: 8420, readiness: 72, active: 54 },
     { date: "2026-05-27", sleep: 7.4, rhr: 63, steps: 10142, readiness: 75, active: 61 },
@@ -23,6 +30,7 @@ const demoState = {
     { date: "2026-05-30", sleep: 8.1, rhr: 59, steps: 7634, readiness: 84, active: 43 },
     { date: "2026-05-31", sleep: 7.3, rhr: 61, steps: 9872, readiness: 79, active: 65 },
     { date: "2026-06-01", sleep: 7.9, rhr: 58, steps: 6821, readiness: 82, active: 37 },
+    { date: "2026-06-02", sleep: 7.5, rhr: 60, steps: 7432, readiness: 79, active: 42 },
   ],
 };
 
@@ -39,12 +47,24 @@ const els = {
   chart: document.querySelector("#trend-chart"),
   insights: document.querySelector("#insight-grid"),
   journal: document.querySelector("#journal-list"),
+  caffeineGraph: document.querySelector("#caffeine-graph"),
+  caffeineLog: document.querySelector("#caffeine-log"),
+  caffeineForm: document.querySelector("#caffeine-form"),
+  caffeineModal: document.querySelector("#caffeine-modal"),
   modal: document.querySelector("#supplement-modal"),
   form: document.querySelector("#supplement-form"),
 };
 
 function loadState() {
-  return JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(demoState);
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (!saved) return structuredClone(demoState);
+  return {
+    ...structuredClone(demoState),
+    ...saved,
+    supplements: saved.supplements || structuredClone(demoState.supplements),
+    caffeine: saved.caffeine || structuredClone(demoState.caffeine),
+    stats: saved.stats || structuredClone(demoState.stats),
+  };
 }
 
 function saveState() {
@@ -167,10 +187,87 @@ function renderJournal() {
   `).join("") : `<p class="empty-state">Your journal is empty. Log a supplement to get started.</p>`;
 }
 
+function minutesFromTime(time) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function dateToMinutes(date) {
+  return new Date(`${date}T00:00:00Z`).getTime() / 60000;
+}
+
+function caffeineAbsorbed(entry, targetDate, targetMinute) {
+  const elapsedMinutes = dateToMinutes(targetDate) + targetMinute - dateToMinutes(entry.date) - minutesFromTime(entry.time);
+  const dose = Number(entry.mg) || 0;
+  if (elapsedMinutes <= 0) return 0;
+  if (elapsedMinutes < ABSORPTION_MINUTES) return dose * (elapsedMinutes / ABSORPTION_MINUTES);
+  const decayHours = (elapsedMinutes - ABSORPTION_MINUTES) / 60;
+  return dose * Math.pow(0.5, decayHours / CAFFEINE_HALF_LIFE_HOURS);
+}
+
+function totalCaffeineAt(targetDate, targetMinute) {
+  return state.caffeine.reduce((total, entry) => total + caffeineAbsorbed(entry, targetDate, targetMinute), 0);
+}
+
+function currentMinuteFor(date) {
+  if (date !== today) return 22 * 60;
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function renderCaffeine() {
+  const entries = state.caffeine
+    .filter((entry) => entry.date === activeDate)
+    .sort((a, b) => a.time.localeCompare(b.time));
+  const graphPoints = Array.from({ length: 49 }, (_, index) => {
+    const minute = index * 30;
+    return { minute, value: totalCaffeineAt(activeDate, minute) };
+  });
+  const maxValue = Math.max(100, ...graphPoints.map((point) => point.value));
+  const points = graphPoints.map((point, index) => {
+    const x = (index / (graphPoints.length - 1)) * 100;
+    const y = 100 - (point.value / maxValue) * 86;
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  }).join(" ");
+  const nowValue = totalCaffeineAt(activeDate, currentMinuteFor(activeDate));
+  const totalLogged = entries.reduce((sum, entry) => sum + (Number(entry.mg) || 0), 0);
+  const peak = Math.max(...graphPoints.map((point) => point.value));
+
+  document.querySelector("#caffeine-now").textContent = `${Math.round(nowValue)} mg`;
+  document.querySelector("#caffeine-total").textContent = `${Math.round(totalLogged)} mg`;
+  document.querySelector("#caffeine-peak").textContent = `${Math.round(peak)} mg`;
+  document.querySelector("#caffeine-log-title").textContent = `${entries.length} product${entries.length === 1 ? "" : "s"}`;
+  els.caffeineGraph.innerHTML = `
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Estimated caffeine curve">
+      <defs>
+        <linearGradient id="caffeine-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#f0b35e" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#f0b35e" stop-opacity="0.04" />
+        </linearGradient>
+      </defs>
+      <polyline class="grid-line" points="0,25 100,25"></polyline>
+      <polyline class="grid-line" points="0,55 100,55"></polyline>
+      <polygon class="caffeine-fill" points="0,100 ${points} 100,100"></polygon>
+      <polyline class="caffeine-line" points="${points}"></polyline>
+    </svg>`;
+  els.caffeineLog.innerHTML = entries.length
+    ? entries.map((entry) => caffeineItem(entry)).join("")
+    : `<p class="empty-state">No caffeine logged for this day yet.</p>`;
+}
+
+function caffeineItem(entry) {
+  return `<div class="stack-item">
+    <span class="supplement-badge caffeine-badge">C</span>
+    <div><strong>${entry.product}</strong><small>${entry.mg} ${entry.unit} · ${formatTime(entry.time)}</small></div>
+    <button class="delete-button" data-caffeine-delete="${entry.id}" aria-label="Delete ${entry.product}">×</button>
+  </div>`;
+}
+
 function renderAll() {
   renderToday();
   renderChart();
   renderInsights();
+  renderCaffeine();
   renderJournal();
 }
 
@@ -180,17 +277,34 @@ function openModal() {
   setTimeout(() => els.form.elements.name.focus(), 0);
 }
 
+function openCaffeineModal() {
+  els.caffeineForm.elements.date.value = activeDate;
+  els.caffeineModal.showModal();
+  setTimeout(() => els.caffeineForm.elements.product.focus(), 0);
+}
+
 document.querySelectorAll(".nav-item").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".nav-item, .view").forEach((element) => element.classList.remove("active"));
     button.classList.add("active");
     document.querySelector(`#${button.dataset.view}-view`).classList.add("active");
-    els.title.textContent = button.dataset.view === "today" ? "Good morning, Nicholas" : button.dataset.view === "analysis" ? "Your supplement insights" : "Your daily journal";
+    const titles = {
+      today: "Good morning, Nicholas",
+      analysis: "Your supplement insights",
+      caffeine: "Your caffeine curve",
+      journal: "Your daily journal",
+    };
+    els.title.textContent = titles[button.dataset.view];
   });
 });
 
 document.querySelectorAll("#open-log-modal, #quick-add").forEach((button) => button.addEventListener("click", openModal));
-els.activeDate.addEventListener("change", (event) => { activeDate = event.target.value; renderToday(); });
+document.querySelector("#open-caffeine-modal").addEventListener("click", openCaffeineModal);
+els.activeDate.addEventListener("change", (event) => {
+  activeDate = event.target.value;
+  renderToday();
+  renderCaffeine();
+});
 els.form.addEventListener("submit", (event) => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(els.form));
@@ -200,16 +314,33 @@ els.form.addEventListener("submit", (event) => {
   els.modal.close();
   renderAll();
 });
+els.caffeineForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(els.caffeineForm));
+  state.caffeine.push({ id: Date.now(), ...data, unit: "mg" });
+  saveState();
+  els.caffeineForm.reset();
+  els.caffeineModal.close();
+  renderAll();
+});
 document.addEventListener("click", (event) => {
   const id = Number(event.target.dataset.delete);
-  if (!id) return;
-  state.supplements = state.supplements.filter((item) => item.id !== id);
-  saveState();
-  renderAll();
+  const caffeineId = Number(event.target.dataset.caffeineDelete);
+  if (id) {
+    state.supplements = state.supplements.filter((item) => item.id !== id);
+    saveState();
+    renderAll();
+  }
+  if (caffeineId) {
+    state.caffeine = state.caffeine.filter((item) => item.id !== caffeineId);
+    saveState();
+    renderAll();
+  }
 });
 document.querySelector("#reset-demo").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
   state = structuredClone(demoState);
+  activeDate = today;
   renderAll();
 });
 

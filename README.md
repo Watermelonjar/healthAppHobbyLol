@@ -30,3 +30,13 @@ Do not place a Fitbit client secret or refresh token in browser code.
 The Insights view compares tracked days when a supplement was logged against
 other tracked days. It surfaces possible patterns; it does not establish that
 a supplement caused a health change.
+
+## Caffeine model
+
+The Caffeine tab estimates caffeine load using a simple model:
+
+- caffeine absorbs linearly over 30 minutes after consumption
+- after absorption, remaining caffeine decays with a 6-hour half-life
+- prior-day caffeine can carry into the selected day
+
+This is an estimate for personal pattern tracking, not a clinical measurement.

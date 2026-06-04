@@ -8,6 +8,8 @@
   --teal-soft: #dcefeb;
   --lime: #c8e579;
   --coral: #f08f75;
+  --coffee: #b96f2d;
+  --coffee-soft: #fff0dc;
   --line: #e2e8e3;
   --shadow: 0 18px 45px rgba(31, 72, 65, 0.08);
 }
@@ -117,7 +119,7 @@ input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb
 }
 .primary-button:hover { background: var(--teal-dark); }
 .hero-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; }
-.hero-card, .supplement-summary, .chart-card, .metric-card, .insight-card, .journal-day {
+.hero-card, .supplement-summary, .chart-card, .metric-card, .insight-card, .journal-day, .caffeine-card {
   border: 1px solid rgba(221,230,225,.9);
   border-radius: 18px;
   background: var(--paper);
@@ -209,14 +211,38 @@ input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb
 .comparison-row strong { text-align: right; font-size: 13px; }
 .positive { color: var(--teal); }
 .negative { color: var(--coral); }
+.caffeine-layout { display: grid; grid-template-columns: 1.55fr 360px; gap: 18px; align-items: start; }
+.caffeine-card { min-height: 390px; padding: 24px; }
+.caffeine-card h3 { margin-top: 4px; font-size: 32px; }
+.caffeine-graph {
+  height: 255px;
+  margin-top: 22px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 240, 220, .72), rgba(255, 253, 248, .8)),
+    repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), rgba(185,111,45,.09) calc(25% - 1px), rgba(185,111,45,.09) 25%);
+}
+.caffeine-graph svg { width: 100%; height: 100%; overflow: visible; }
+.grid-line { fill: none; stroke: rgba(23,53,47,.12); stroke-width: .35; }
+.caffeine-fill { fill: url(#caffeine-fill); }
+.caffeine-line { fill: none; stroke: var(--coffee); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.caffeine-axis { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 9px; color: var(--muted); font-size: 11px; }
+.caffeine-axis span:nth-child(2), .caffeine-axis span:nth-child(3) { text-align: center; }
+.caffeine-axis span:last-child { text-align: right; }
+.caffeine-panel { display: grid; gap: 14px; }
+.caffeine-metric { min-height: 118px; }
+.caffeine-metric .metric-icon, .caffeine-badge { color: #7e4b1c; background: var(--coffee-soft); }
+.caffeine-log-card { box-shadow: var(--shadow); }
 .journal-list { display: grid; gap: 14px; }
 .journal-day { padding: 20px; }
 .journal-day h3 { margin-bottom: 12px; font-size: 18px; }
 .journal-date { color: var(--muted); font-size: 12px; }
 dialog { width: min(470px, calc(100% - 28px)); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 30px 90px rgba(10,53,48,.25); }
 dialog::backdrop { background: rgba(10, 40, 36, .5); backdrop-filter: blur(3px); }
-#supplement-form { display: grid; gap: 14px; padding: 25px; }
-#supplement-form label { display: grid; gap: 6px; color: var(--ink); font-size: 12px; font-weight: 700; }
+#supplement-form, #caffeine-form { display: grid; gap: 14px; padding: 25px; }
+#supplement-form label, #caffeine-form label { display: grid; gap: 6px; color: var(--ink); font-size: 12px; font-weight: 700; }
 .optional { color: var(--muted); font-weight: 500; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .close-button { color: var(--muted); background: transparent; font-size: 25px; }
@@ -231,6 +257,9 @@ dialog::backdrop { background: rgba(10, 40, 36, .5); backdrop-filter: blur(3px);
   .sync-card, .text-button { display: none; }
   .hero-grid { grid-template-columns: 1fr; }
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .caffeine-layout { grid-template-columns: 1fr; }
+  .caffeine-panel { grid-template-columns: repeat(3, 1fr); }
+  .caffeine-log-card { grid-column: 1 / -1; }
 }
 @media (max-width: 620px) {
   .app-shell { display: block; }
@@ -248,7 +277,9 @@ dialog::backdrop { background: rgba(10, 40, 36, .5); backdrop-filter: blur(3px);
   .readiness-ring::before { width: 82px; height: 82px; }
   .readiness-ring strong { font-size: 28px; }
   .readiness-ring span { font-size: 8px; }
-  .metrics-grid, .insight-grid { grid-template-columns: 1fr; }
+  .metrics-grid, .insight-grid, .caffeine-panel { grid-template-columns: 1fr; }
+  .caffeine-card { min-height: 0; padding: 18px; }
+  .caffeine-graph { height: 210px; }
   .chart-card { display: block; }
   .chart-summary { display: flex; gap: 30px; padding-bottom: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
   .chart { height: 160px; padding-left: 4px; padding-right: 4px; }

@@ -30,6 +30,9 @@
           <button class="nav-item" data-view="analysis">
             <span class="nav-icon">⌁</span> Insights
           </button>
+          <button class="nav-item" data-view="caffeine">
+            <span class="nav-icon">◒</span> Caffeine
+          </button>
           <button class="nav-item" data-view="journal">
             <span class="nav-icon">☷</span> Journal
           </button>
@@ -138,6 +141,66 @@
           <div class="insight-grid" id="insight-grid"></div>
         </section>
 
+        <section class="view" id="caffeine-view">
+          <div class="section-heading page-heading">
+            <div>
+              <p class="eyebrow">Caffeine curve</p>
+              <h2>Estimated caffeine in your system</h2>
+              <p class="section-copy">
+                Log coffee, tea, energy drinks, or pre-workout. The graph uses
+                30-minute absorption and a 6-hour half-life estimate.
+              </p>
+            </div>
+            <button class="primary-button" id="open-caffeine-modal">+ Log caffeine</button>
+          </div>
+
+          <div class="caffeine-layout">
+            <article class="caffeine-card">
+              <div class="card-header">
+                <div>
+                  <p class="eyebrow">Total load</p>
+                  <h3 id="caffeine-now">0 mg</h3>
+                </div>
+                <span class="source-pill">6h half-life</span>
+              </div>
+              <div class="caffeine-graph" id="caffeine-graph" aria-label="Estimated caffeine over time"></div>
+              <div class="caffeine-axis">
+                <span>6 AM</span>
+                <span>Noon</span>
+                <span>6 PM</span>
+                <span>Midnight</span>
+              </div>
+            </article>
+
+            <aside class="caffeine-panel">
+              <article class="metric-card caffeine-metric">
+                <span class="metric-icon">☕</span>
+                <strong id="caffeine-total">0 mg</strong>
+                <span>logged today</span>
+              </article>
+              <article class="metric-card caffeine-metric">
+                <span class="metric-icon">⌁</span>
+                <strong id="caffeine-peak">0 mg</strong>
+                <span>estimated peak</span>
+              </article>
+              <article class="metric-card caffeine-metric">
+                <span class="metric-icon">◷</span>
+                <strong>30 min</strong>
+                <span>absorption window</span>
+              </article>
+              <div class="supplement-summary caffeine-log-card">
+                <div class="card-header">
+                  <div>
+                    <p class="eyebrow">Today's caffeine</p>
+                    <h3 id="caffeine-log-title">0 products</h3>
+                  </div>
+                </div>
+                <div id="caffeine-log" class="today-stack"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
         <section class="view" id="journal-view">
           <div class="section-heading page-heading">
             <div>
@@ -197,6 +260,47 @@
         </label>
         <button class="primary-button full-width" value="default" type="submit">
           Add to journal
+        </button>
+      </form>
+    </dialog>
+
+    <dialog id="caffeine-modal">
+      <form method="dialog" id="caffeine-form">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Caffeine tracker</p>
+            <h2>Log caffeine</h2>
+          </div>
+          <button class="close-button" value="cancel" aria-label="Close">×</button>
+        </div>
+        <label>
+          Product
+          <input name="product" required placeholder="e.g. Cold brew, matcha, pre-workout" autocomplete="off" />
+        </label>
+        <div class="form-row">
+          <label>
+            Caffeine
+            <input name="mg" required placeholder="95" inputmode="decimal" />
+          </label>
+          <label>
+            Unit
+            <select name="unit">
+              <option>mg</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Time consumed
+            <input type="time" name="time" required value="09:00" />
+          </label>
+          <label>
+            Date
+            <input type="date" name="date" required />
+          </label>
+        </div>
+        <button class="primary-button full-width" value="default" type="submit">
+          Add caffeine
         </button>
       </form>
     </dialog>
